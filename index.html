@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>리뷰의 본질을 찾다</title>
+    <style>
+        /* fonts */
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/static/pretendard.css');
+
+        .pretendard {
+            font-family: 'Pretendard';
+        }
+
+        /* reset */
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        a {
+            text-decoration: none;
+            color: #fafaf8;
+        }
+        li {
+            list-style: none;
+        }
+
+        /* headerType */
+        #headerType {}
+        .header__inner {
+            height: 89px;
+            background-color: #1a1a1a;
+            color: #fafaf8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 72px;
+            border-bottom: 0.5px solid #686868;
+        }
+        .header__menu {
+            font-size: 24;
+            font-weight: 400;
+        }
+        .header__menu ul li {
+            display: inline;
+        }
+        .header__menu ul li a{
+            padding: 0 72px;
+        }
+        .header__menu ul li :hover {
+            opacity: 0.8;
+        }
+        .header__plus {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0 72px;
+        }
+        .header__plus img {
+            width: 24px;
+            height: 24px;
+            color: #fafaf8;
+            object-fit: contain;
+        }
+        .header__plus:hover img {
+            opacity: 0.8;
+        }
+
+        /* mainContent */
+        #mainContent {}
+        .main__inner {
+            height: 1700px;
+            background-color: #1a1a1a;
+            color: #fafaf8;
+        }
+        .main__title {
+            font-size: 83px;
+            font-weight: 700;
+            text-align: center;
+            padding-top: 280px;
+            padding-bottom: 72px;
+        }
+        .main__title .highlight {
+            color: #2DB400;
+        }
+        .main__serTitle {
+            font-size: 33px;
+            font-weight: 100;
+            text-align: center;
+        }
+        .main__serTitle ul li {
+            margin-bottom: 50px;
+        }
+        .main__serTitle ul li:last-child {
+            margin-bottom: 0;
+        }
+        .search__box {
+            margin-top: 330px;
+            text-align: center;
+        }
+        .search__box form {
+            display: flex;
+            align-items: center;
+            background: #fafaf8;
+            border-radius: 600px;
+            overflow: hidden;
+            width: 1000px;
+            height: 50px;
+            margin: 0 auto;
+            padding: 10px 30px;
+        }
+        .search__label {
+            background: #fafaf8;
+            color: #2DB400;
+            font-weight: bold;
+            font-size: 18px;
+            padding-right: 36px;
+            padding-left: 6px;
+        }
+        .divider {
+            width: 0.8px;
+            height: 24px;
+            background: #686868;
+        }
+        .search__box input {
+            background: #fafaf8;
+            flex: 1;
+            padding-left: 36px;
+            border: none;
+            outline: none;
+            font-size: 18px;
+            font-weight: regular;
+            color: #686868;
+        }
+        .summit {
+            all: unset;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-right: 6px;
+        }
+        .summit img {
+            width: 32px;
+            height: 32px;
+            color: #686868;
+            object-fit: contain;
+        }
+        .summit:hover img {
+            opacity: 0.8;
+        }
+        .search__tags {
+            margin-top: 57px;
+            text-align: center;
+        }
+        .search__tags a {
+            margin: 0 24px;
+            color: #2DB400;
+            font-size: 14px;
+            font-weight: 300;
+        }
+        .search__tags a:hover {
+            opacity: 0.8;
+        }
+
+        #mainContent2 {}
+        .main__inner2 {
+            height: 1700px;
+            background-color: #1a1a1a;
+            color: #fafaf8;
+            padding: 0 72px;
+        }
+        /* Loading */
+        .loading__section {
+            background-color: #1a1a1a;
+            display: none;
+            text-align: center;
+            padding: 300px 0;
+        }
+        .loading__spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #686868;
+            border-top: 3px solid #2DB400;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .blog__card {
+            padding: 72px 200px 0 200px;
+            background: #1a1a1a;
+            color: #fafaf8;
+        }
+        
+        /* blog__header 내 요소들 정렬을 위해 flexbox 사용 */
+        .blog__header {
+            display: flex;
+            flex-direction: column; /* ✨ 이 부분을 column으로 변경 */
+            align-items: flex-start;
+            gap: 4px; /* ✨ 전체 요소 간 간격 설정 */
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        /* 💡 이름과 비협찬글을 수평으로 정렬하는 컨테이너 스타일 */
+        .blog__meta {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* 이름과 비협찬글 사이 간격 */
+            width: 100%; /* 부모 너비에 맞춰 확장 */
+        }
+
+        /* 💡 비협찬글만 오른쪽 끝으로 보내기 */
+        .blog__sponsor {
+            color: #2DB400;
+            font-size: 13px;
+            margin-left: auto; /* ✨ 이 부분을 다시 적용 */
+        }
+        
+        /* 날짜 폰트 사이즈 통일 */
+        .blog__date {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* 블로거 이름 폰트 사이즈 */
+        .blog__author {
+            font-size: 14px;
+            font-weight: bold;
+            color: #fafaf8;
+        }
+
+        .blog__title {
+            font-weight: bold;
+            margin: 12px 0 6px 0;
+        }
+
+        .blog__link {
+            color: #9cf;
+            text-decoration: underline;
+            font-size: 14px;
+        }
+
+        .blog__divider {
+            margin-top: 10px;
+            border: none;
+            border-bottom: 1px solid #444;
+        }
+
+        .results__summary {
+            padding: 40px 200px 40px 200px;
+            color: #fafaf8;
+            font-size: 16px;
+        }
+        
+        .bottom__bar {
+            width: 100%;
+            margin: 72px 150px 0 150px;
+            display: flex;
+            justify-content: center; 
+            align-items: center;
+            gap: 200px;
+        }
+        .footer__search-bar {
+            display: flex;
+            align-items: center;
+            background: #252525;
+            justify-content:space-between;
+            border-radius: 600px;
+            overflow: hidden;
+            width: 230px;
+            padding: 8px 20px;
+        }
+        .footer__search-bar input {
+            background: #252525;
+            border: none;
+            outline: none;
+            font-size: 12px;
+            font-weight: 300;
+            width: 160px;
+            color: #fafaf8;
+        }
+        .footer__search-bar .summit img {
+            width: 24px;
+            height: 24px;
+        }
+        .pagination-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            color: #fafaf8;
+        }
+        .pagination-bar a {
+            font-weight: 400;
+        }
+        .pagination-bar a.active, .pagination-bar a:hover {
+            color: #2DB400;
+        }
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+        }
+        .checkbox-container input[type="checkbox"] {
+            display: none; 
+        }
+        .checkbox-container label {
+            display: flex; 
+            align-items: center; 
+            color: #fafaf8; 
+            font-weight: 300; 
+            font-size: 12px; 
+            cursor: pointer;
+            gap: 8px;
+        }
+        .checkbox-container .custom-checkbox {
+            width: 14px;
+            height: 14px;
+            border: 0.8px solid #fafaf8;
+            border-radius: 3px;
+        }
+        /* 체크박스가 체크되면 배경색과 체크 표시 */
+        .checkbox-container input[type="checkbox"]:checked + label .custom-checkbox {
+            background-color: #2DB400;
+            border-color: #2DB400;
+        }
+        .checkbox-container input[type="checkbox"]:checked + label .custom-checkbox::after {
+            content: '';
+            display: block;
+            width: 14px;
+            height: 14px;
+            background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"%3E%3Cpath fill="%231a1a1a" d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/%3E%3C/svg%3E');
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        
+        /* 데모 알림 스타일 */
+        .demo-notice {
+            background-color: #2DB400;
+            color: #1a1a1a;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 데모 버전 알림 -->
+    <div class="demo-notice">
+        🌟 이 사이트는 데모 버전입니다. 실제 크롤링 기능은 제한적으로 작동합니다.
+    </div>
+    
+    <header id="headerType" class="hearder__wrap pretendard">
+        <div class="header__inner">
+            <nav class="header__menu">
+                <ul>
+                    <li><a href="#">공유하기</a></li>
+                    <li><a href="#">도움말</a></li>
+                </ul>
+            </nav>
+            <button class="header__plus">
+                <img
+                    class="relative w-6 h-6"
+                    alt="Menu"
+                    src="https://c.animaapp.com/xhioipVR/img/group-26@2x.png"
+                />
+            </button>
+        </div>
+    </header>
+    
+    <main id="mainContent" class="main__wrap pretendard">
+        <div class="main__inner" id="searchMainInner">
+            <h1 class="main__title">
+                <span class="highlight">리뷰의 본질</span>을 찾다
+            </h1>
+            <nav class="main__serTitle">
+                <ul>
+                    <li><a href="#">네이버 블로그에서 협찬·광고 글을 자동으로 제외합니다.</a></li>
+                    <li><a href="#">필터 한 번으로 투명한 리뷰를 만나보세요.</a></li>
+                </ul>
+            </nav>
+            <div class="search__box">
+                <form id="searchForm"> <span class="search__label">NAVER</span>
+                    <span class="divider"></span>
+                    <input id="searchInput" type="text" name="query" placeholder="분석할 키워드를 입력하세요.">
+                    <button class="summit" type="submit">
+                        <img
+                            class="relative w-6 h-6"
+                            alt="Search"
+                            src="https://c.animaapp.com/xhioipVR/img/group-28@2x.png"
+                        />
+                    </button>
+                </form>
+            </div>
+            <div class="search__tags">
+                <a href="#" onclick="searchTag('원주맛집')">#원주맛집</a>
+                <a href="#" onclick="searchTag('범계맛집')">#범계맛집</a>
+                <a href="#" onclick="searchTag('명탐정코난척안의잔상')">#명탐정코난척안의잔상</a>
+                <a href="#" onclick="searchTag('레몬수')">#레몬수</a>
+                <a href="#" onclick="searchTag('배홍동비빔면')">#배홍동비빔면</a>
+            </div>
+        </div>
+    
+        <main id="mainContent2" class="main__wrap pretendard">
+            <div class="main__inner2" id="resultsMainInner">
+                <div id="loadingSection" class="loading__section" style="display: none;">
+                    <div class="loading__spinner"></div>
+                    <div class="loading__text">로딩중...</div>
+                </div>
+                <div id="errorSection" class="error__section" style="display: none;">
+                    <div class="error__text" id="errorText">검색 중 오류가 발생했습니다.</div>
+                    <button class="retry__button" onclick="retrySearch()">다시 시도</button>
+                </div>
+                <div id="resultsSection" class="results__section" style="display: none;">
+                    <div class="results__summary" id="resultsSummary">
+                        <div class="results__stats"></div>
+                    </div>
+                    <div id="blogGrid"></div>
+                </div>
+               <footer id="footer" style="display: none;">
+                    <div class="bottom__bar">
+                        <form id="footerSearchForm" class="footer__search-bar">
+                            <input id="footerSearchInput" type="text" name="query" placeholder="검색어를 입력하세요.">
+                            <button class="summit" type="submit">
+                                <img
+                                    class="relative w-6 h-6"
+                                    alt="Search"
+                                    src="https://c.animaapp.com/xhioipVR/img/group-28@2x.png"
+                                />
+                            </button>
+                        </form>
+                        <div id="pagination" class="pagination-bar"></div>
+                           <div class="checkbox-container">
+                                <input type="checkbox" id="includeSponsoredCheckbox">
+                                <label for="includeSponsoredCheckbox">
+                                    <span class="custom-checkbox"></span>
+                                    협찬글 포함
+                                </label>
+                            </div>
+                    </div>
+                </footer>
+            </div>
+        </main>
+    </main>
+
+    <script>
+        let currentSearchKeyword = '';
+        let currentPage = 1;
+        let includeSponsored = false;
+        
+        // Mock 데이터 생성 함수
+        function generateMockData(keyword, includeSponsored) {
+            const mockPosts = [
+                {
+                    title: `${keyword} 진짜 맛있는 곳 발견!`,
+                    url: 'https://blog.naver.com/example1',
+                    author: '맛집탐험가',
+                    is_sponsored: false,
+                    date: '2024-01-15'
+                },
+                {
+                    title: `${keyword} 솔직 후기 (광고X)`,
+                    url: 'https://blog.naver.com/example2',
+                    author: '솔직리뷰어',
+                    is_sponsored: false,
+                    date: '2024-01-14'
+                },
+                {
+                    title: `${keyword} 완전 추천! 꼭 가보세요`,
+                    url: 'https://blog.naver.com/example3',
+                    author: '블로거김씨',
+                    is_sponsored: false,
+                    date: '2024-01-13'
+                },
+                {
+                    title: `[협찬] ${keyword} 체험 후기`,
+                    url: 'https://blog.naver.com/sponsored1',
+                    author: '체험단블로거',
+                    is_sponsored: true,
+                    date: '2024-01-12'
+                },
+                {
+                    title: `${keyword} 가성비 끝판왕`,
+                    url: 'https://blog.naver.com/example4',
+                    author: '가성비헌터',
+                    is_sponsored: false,
+                    date: '2024-01-11'
+                },
+                {
+                    title: `[제공받아작성] ${keyword} 리뷰`,
+                    url: 'https://blog.naver.com/sponsored2',
+                    author: '인플루언서',
+                    is_sponsored: true,
+                    date: '2024-01-10'
+                },
+                {
+                    title: `${keyword} 숨은 맛집 공유`,
+                    url: 'https://blog.naver.com/example5',
+                    author: '로컬맛집러',
+                    is_sponsored: false,
+                    date: '2024-01-09'
+                },
+                {
+                    title: `${keyword} 재방문 의사 100%`,
+                    url: 'https://blog.naver.com/example6',
+                    author: '재방문러버',
+                    is_sponsored: false,
+                    date: '2024-01-08'
+                }
+            ];
+
+            let filteredPosts = includeSponsored ? mockPosts : mockPosts.filter(post => !post.is_sponsored);
+            let sponsoredCount = mockPosts.filter(post => post.is_sponsored).length;
+
+            return {
+                status: 'success',
+                results: filteredPosts.slice(0, 6), // 6개만 반환
+                total_posts: filteredPosts.length,
+                total_pages: Math.ceil(filteredPosts.length / 6),
+                filtered_count: sponsoredCount
+            };
+        }
+        
+        // --- 화면 섹션 관리 함수 ---
+        function showSection(sectionId) {
+            // 모든 콘텐츠 섹션 숨기기
+            document.getElementById('searchMainInner').style.display = 'none';
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('footer').style.display = 'none';
+
+            // 요청된 섹션만 보이기
+            if (sectionId === 'searchMainInner') {
+                document.getElementById('searchMainInner').style.display = 'block';
+            } else if (sectionId === 'loadingSection') {
+                document.getElementById('loadingSection').style.display = 'block';
+            } else if (sectionId === 'errorSection') {
+                document.getElementById('errorSection').style.display = 'block';
+            } else if (sectionId === 'resultsSection') {
+                document.getElementById('resultsSection').style.display = 'block';
+                document.getElementById('footer').style.display = 'flex'; // 결과가 있을 때 푸터도 표시
+            }
+        }
+
+        // --- 초기 설정: 페이지 로드 시 검색 화면만 보이기 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('searchMainInner');
+        });
+
+        // 태그 클릭 검색 함수
+        function searchTag(keyword) {
+            document.getElementById('searchInput').value = keyword;
+            currentPage = 1;
+            includeSponsored = false;
+            document.getElementById('includeSponsoredCheckbox').checked = false;
+            performSearch(keyword, currentPage, includeSponsored);
+        }
+
+        // 상단 검색 폼 제출 이벤트
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (keyword) {
+                // 새로운 검색이므로 페이지와 필터 초기화
+                currentPage = 1;
+                includeSponsored = false;
+                document.getElementById('includeSponsoredCheckbox').checked = false;
+                document.getElementById('footerSearchInput').value = keyword;
+                performSearch(keyword, currentPage, includeSponsored);
+            }
+        });
+
+        // 하단 검색 폼 제출 이벤트
+        document.getElementById('footerSearchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const keyword = document.getElementById('footerSearchInput').value.trim();
+            if (keyword) {
+                // 새로운 검색이므로 페이지와 필터 초기화
+                currentPage = 1;
+                includeSponsored = document.getElementById('includeSponsoredCheckbox').checked;
+                performSearch(keyword, currentPage, includeSponsored);
+            }
+        });
+
+        // '협찬글 포함' 체크박스 변경 이벤트
+        document.getElementById('includeSponsoredCheckbox').addEventListener('change', function(e) {
+            includeSponsored = e.target.checked;
+            currentPage = 1; // 필터가 변경되면 1페이지로 돌아감
+            performSearch(currentSearchKeyword, currentPage, includeSponsored);
+        });
+
+        // 검색 수행 함수 (Mock 데이터 사용)
+        async function performSearch(keyword, page, includeSponsored) {
+            currentSearchKeyword = keyword;
+            
+            // 로딩 화면 표시
+            showSection('loadingSection');
+            
+            // Mock API 호출 시뮬레이션 (2초 대기)
+            setTimeout(() => {
+                try {
+                    const data = generateMockData(keyword, includeSponsored);
+                    displayResults(data);
+                } catch (error) {
+                    console.error('Search error:', error);
+                    showError(`검색 중 오류가 발생했습니다: ${error.message}`);
+                }
+            }, 2000);
+        }
+
+        // 결과 표시 함수
+        function displayResults(data) {
+            // 결과 화면 표시
+            showSection('resultsSection');
+            
+            const blogGrid = document.getElementById('blogGrid');
+            blogGrid.innerHTML = '';
+            
+            const resultsSummary = document.getElementById('resultsSummary');
+            resultsSummary.innerHTML = `
+                <div class="results__stats">
+                    총 검색된 게시물: ${data.total_posts}개 | 필터링된 게시물: ${data.filtered_count}개
+                    <br><small style="color: #2DB400; margin-top: 10px; display: block;">
+                        ⚠️ 데모 버전: 실제 네이버 블로그가 아닌 샘플 데이터입니다.
+                    </small>
+                </div>
+            `;
+
+            if (data.results && data.results.length > 0) {
+                data.results.forEach(blog => {
+                    const sponsorLabel = (blog.is_sponsored === false) ?
+                        `<span class="blog__sponsor">[비협찬글]</span>` :
+                        `<span class="blog__sponsor" style="color: #ff6b6b;">[협찬글]</span>`;
+                    
+                    const blogDate = blog.date ? `<span class="blog__date">${blog.date}</span>` : '';
+                    
+                    const blogCard = document.createElement('div');
+                    blogCard.className = 'blog__card';
+                    blogCard.innerHTML = `
+                        <div class="blog__header">
+                            <div class="blog__meta">
+                                <span class="blog__author">${blog.author || '네이버 블로거'}</span>
+                                ${sponsorLabel}
+                            </div>
+                            ${blogDate}
+                        </div>
+                        <h3 class="blog__title">${blog.title}</h3>
+                        <a href="#" onclick="alert('데모 버전입니다. 실제 링크는 작동하지 않습니다.')" class="blog__link">
+                            ${blog.url} (데모)
+                        </a>
+                        <hr class="blog__divider" />
+                    `;
+                    blogGrid.appendChild(blogCard);
+                });
+            } else {
+                showError('해당 키워드로 찾은 게시물이 없거나 모두 협찬 글입니다.');
+            }
+
+            // 페이지네이션 업데이트
+            updatePagination(data.total_pages || 1);
+        }
+
+        // 페이지네이션 업데이트 함수
+        function updatePagination(totalPages) {
+            const paginationContainer = document.getElementById('pagination');
+            paginationContainer.innerHTML = '';
+
+            // '이전' 링크
+            if (currentPage > 1) {
+                const prevLink = document.createElement('a');
+                prevLink.textContent = '이전 <';
+                prevLink.href = '#';
+                prevLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToPage(currentPage - 1);
+                });
+                paginationContainer.appendChild(prevLink);
+            }
+
+            // 페이지 번호 링크
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            for (let i = startPage; i <= endPage; i++) {
+                const pageLink = document.createElement('a');
+                pageLink.textContent = i;
+                pageLink.href = '#';
+                if (i === currentPage) {
+                    pageLink.classList.add('active');
+                }
+                pageLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToPage(i);
+                });
+                paginationContainer.appendChild(pageLink);
+            }
+
+            // '다음' 링크
+            if (currentPage < totalPages) {
+                const nextLink = document.createElement('a');
+                nextLink.textContent = '다음 >';
+                nextLink.href = '#';
+                nextLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToPage(currentPage + 1);
+                });
+                paginationContainer.appendChild(nextLink);
+            }
+        }
+
+        // 특정 페이지로 이동하는 함수
+        function goToPage(page) {
+            currentPage = page;
+            performSearch(currentSearchKeyword, currentPage, includeSponsored);
+        }
+
+        // 에러 표시
+        function showError(message) {
+            showSection('errorSection');
+            document.getElementById('errorText').textContent = message;
+        }
+
+        // 재시도 버튼 클릭 시
+        function retrySearch() {
+            if (currentSearchKeyword) {
+                performSearch(currentSearchKeyword, currentPage, includeSponsored);
+            } else {
+                showSection('searchMainInner'); // 검색 키워드가 없으면 검색 화면으로 돌아감
+            }
+        }
+    </script>
+</body>
+</html>
